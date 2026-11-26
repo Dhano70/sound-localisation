@@ -4,15 +4,14 @@ import sys
 import numpy as np
 import os
 
-PORT = "/dev/cu.usbmodem5CE51435351"
+NODES = {
+    "base" : "/dev/cu.usbmodem5CE51435351",
+    "node1" : "/dev/cu.usbmodem5CE51450281"
+}
 BAUD_RATE = 921600
 
-with serial.Serial(PORT, BAUD_RATE, timeout=5, exclusive=True) as ser:
-    # wait for initialization and dispose of any old data in the buffer
-    time.sleep(2) 
-    ser.reset_input_buffer()
-    
-    ser.write(b"r")
+def fetch_recording(ser):
+    ser.write(b"s")
 
     #read garbage data until we get the start signal
     while True:
@@ -24,23 +23,48 @@ with serial.Serial(PORT, BAUD_RATE, timeout=5, exclusive=True) as ser:
         print("no START received")
         sys.exit(1)
 
-    print("recording...")
-
     samples = []
-
+    
     while True:
         line = ser.readline().rstrip()
         if line == b"END" or line == b"":
             break
         if len(samples) == 0:
-            print("recording finished, receiving...")
+            print("receiving...")
         samples.append(int(line))
 
-    print(len(samples))
+    return np.array(samples, dtype=np.int32)
 
-    audio_data = np.array(samples, dtype=np.int32)
-    filename = f"recordings/{time.strftime('%Y-%m-%d_%H-%M-%S')}.npy"
+connections = {}
+for name, port in NODES.items():
+    connections[name] = serial.Serial(port, BAUD_RATE, timeout=5, exclusive=True)
 
-    
+try:
+    time.sleep(2) 
+
+    for ser in connections.values():
+        ser.reset_input_buffer()
+
+    for ser in connections.values():
+        ser.write(b"r")
+    print("Recording started on all nodes")
+
+    for name, ser in connections.items():
+        while True:
+            line = ser.readline().rstrip()
+            if line == b"RECORDED":
+                break
+            if line == b"":
+                print(f"no RECORDED from {name}")
+                sys.exit(1)
+
+    timestamp = time.strftime("%Y-%m-%d_%H-%M-%S")
     os.makedirs("recordings", exist_ok=True)
-    np.save(filename, audio_data)
+    for name, ser in connections.items():
+        recording = fetch_recording(ser)
+        filename = f"recordings/{timestamp}_{name}.npy"
+        np.save(filename, recording)
+        print(f"saved {filename} ({len(recording)} samples)")
+finally:
+    for ser in connections.values():
+        ser.close()

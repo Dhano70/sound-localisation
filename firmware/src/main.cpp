@@ -27,6 +27,7 @@
 
 int32_t *audio_buffer;
 int16_t tone_buffer[CHIRP_FRAMES * AMP_CHANNELS];
+size_t samples_recorded = 0;
 
 /* Helper functions */
 void play_tone() {
@@ -130,13 +131,17 @@ void loop() {
       Serial.println("ERROR");
       return;
     }
-
-    Serial.println("START");
+    
     clear_mic_buffer();
-    size_t samples_read = record(0, SAMPLES_BEFORE_BEEP);
+    samples_recorded = record(0, SAMPLES_BEFORE_BEEP);
     play_tone();
-    samples_read += record(SAMPLES_BEFORE_BEEP, NUM_SAMPLES - SAMPLES_BEFORE_BEEP);
-    send_samples(samples_read);
+    samples_recorded += record(SAMPLES_BEFORE_BEEP, NUM_SAMPLES - SAMPLES_BEFORE_BEEP);
+    Serial.println("RECORDED");
+  }
+
+  else if (command == 's'){
+    Serial.println("START");
+    send_samples(samples_recorded);
     Serial.println("END");
   }
 
