@@ -4,11 +4,7 @@ import sys
 import numpy as np
 import os
 
-NODES = {
-    "base" : "/dev/cu.usbmodem5CE51435351",
-    "node1" : "/dev/cu.usbmodem5CE51450281"
-}
-BAUD_RATE = 921600
+from config import NODES, BAUD_RATE
 
 def fetch_recording(ser):
     ser.write(b"s")
@@ -36,8 +32,8 @@ def fetch_recording(ser):
     return np.array(samples, dtype=np.int32)
 
 connections = {}
-for name, port in NODES.items():
-    connections[name] = serial.Serial(port, BAUD_RATE, timeout=5, exclusive=True)
+for name, info in NODES.items():
+    connections[name] = serial.Serial(info["port"], BAUD_RATE, timeout=5, exclusive=True)
 
 try:
     time.sleep(2) 
