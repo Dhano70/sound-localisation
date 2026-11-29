@@ -2,31 +2,16 @@ import sys
 import numpy as np
 import matplotlib.pyplot as plt
 
-# Must match firmware
-SAMPLE_RATE = 16000
-CHIRP_FREQUENCY_START = 2000
-CHIRP_FREQUENCY_END = 6000
-CHIRP_DURATION_MS = 50
-CHIRP_DURATION_S = CHIRP_DURATION_MS / 1000
-CHIRP_SAMPLES = SAMPLE_RATE * CHIRP_DURATION_MS // 1000
+from config import SAMPLE_RATE
+from chirp import make_reference_chirp, compute_ncc_scores, find_chirp_start
 
 recording = np.load(sys.argv[1])
 recording = recording - recording.mean()  # remove DC offset
 
-reference_times = np.arange(CHIRP_SAMPLES) / SAMPLE_RATE
-frequency_slope = (CHIRP_FREQUENCY_END - CHIRP_FREQUENCY_START) / CHIRP_DURATION_S  # Hz per second
-waves_passed = CHIRP_FREQUENCY_START * reference_times + frequency_slope / 2 * reference_times ** 2
-reference = np.sin(2 * np.pi * waves_passed)
+reference = make_reference_chirp()
+ncc_scores = compute_ncc_scores(recording, reference)
 
-match_scores = np.correlate(recording, reference, mode="valid")
-reference_norm = np.linalg.norm(reference)
-window_norms = np.array([
-    np.linalg.norm(recording[k : k + CHIRP_SAMPLES])
-    for k in range(len(match_scores))
-])
-ncc_scores = match_scores / (window_norms * reference_norm + 1e-12)  # add small value to avoid division by zero
-
-chirp_start_sample = np.argmax(np.abs(ncc_scores))
+chirp_start_sample = find_chirp_start(recording)
 chirp_start_time = chirp_start_sample / SAMPLE_RATE
 print(f"Chirp starts at sample number: {chirp_start_sample} ({chirp_start_time:.4f} s), "
       f"NCC score: {ncc_scores[chirp_start_sample]:.4f}"

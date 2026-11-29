@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import sys
 
-SAMPLE_RATE = 16000
+from config import SAMPLE_RATE
 
 data = np.load(sys.argv[1])
 data = data - data.mean()   # remove DC offset

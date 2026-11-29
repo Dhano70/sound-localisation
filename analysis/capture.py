@@ -6,6 +6,7 @@ import os
 
 from config import NODES, BAUD_RATE
 
+
 def fetch_recording(ser):
     ser.write(b"s")
 
@@ -30,6 +31,7 @@ def fetch_recording(ser):
         samples.append(int(line))
 
     return np.array(samples, dtype=np.int32)
+
 
 connections = {}
 for name, info in NODES.items():
