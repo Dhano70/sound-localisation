@@ -1,7 +1,8 @@
 import sys
 import numpy as np
+import math
 
-from config import NODES
+from config import NODES, SAMPLE_RATE, SPEED_OF_SOUND, SPEAKER_POSITION
 from chirp import find_chirp_start
 
 timestamp = sys.argv[1]
@@ -15,6 +16,12 @@ chirp_starts = {}
 for name, recording in recordings.items():
     start_sample = find_chirp_start(recording)
     chirp_starts[name] = start_sample
-    print(f"name: {name} has start sample: {chirp_starts[name]}")
+
+travel_samples = {}
+for name, info in NODES.items():
+    distance = math.dist(SPEAKER_POSITION, info["position"])
+    travel_samples[name] = distance / SPEED_OF_SOUND * SAMPLE_RATE
+    print(f"{name}: {distance} m from speaker, chirp travel {travel_samples[name]} samples")
+
 
 
