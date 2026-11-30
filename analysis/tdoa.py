@@ -21,7 +21,11 @@ travel_samples = {}
 for name, info in NODES.items():
     distance = math.dist(SPEAKER_POSITION, info["position"])
     travel_samples[name] = distance / SPEED_OF_SOUND * SAMPLE_RATE
-    print(f"{name}: {distance} m from speaker, chirp travel {travel_samples[name]} samples")
+    print(f"{name}: {distance} m from speaker, chirp travel {travel_samples[name]} samples") #remove print later
 
+emission_samples = {}
+for name in NODES:
+    emission_samples[name] = round(chirp_starts[name] - travel_samples[name])
+    print(f"{name}: chirp left the speaker at sample {emission_samples[name]}") #remove print later
 
 
