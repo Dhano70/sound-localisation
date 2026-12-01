@@ -28,4 +28,12 @@ for name in NODES:
     emission_samples[name] = round(chirp_starts[name] - travel_samples[name])
     print(f"{name}: chirp left the speaker at sample {emission_samples[name]}") #remove print later
 
+samples_before = min(emission_samples.values())
+samples_after = min(len(recordings[name]) - emission_samples[name] for name in NODES)
+aligned_recordings = {}
+for name, recording in recordings.items():
+    emission = emission_samples[name]
+    aligned_recordings[name] = recording[emission - samples_before : emission + samples_after]
+for name, piece in aligned_recordings.items(): #remove print later
+    print(f"{name}: aligned length {len(piece)}")
 
