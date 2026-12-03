@@ -2,8 +2,9 @@ import sys
 import numpy as np
 import math
 
-from config import NODES, SAMPLE_RATE, SPEED_OF_SOUND, SPEAKER_POSITION
+from config import NODES, SAMPLE_RATE, SPEED_OF_SOUND, SPEAKER_POSITION, BASE_NODE
 from chirp import find_chirp_start
+from gcc import gcc_phat
 
 timestamp = sys.argv[1]
 
@@ -36,4 +37,15 @@ for name, recording in recordings.items():
     aligned_recordings[name] = recording[emission - samples_before : emission + samples_after]
 for name, piece in aligned_recordings.items(): #remove print later
     print(f"{name}: aligned length {len(piece)}")
+
+sound_delays = {}
+for name in NODES:
+    if name == BASE_NODE:
+        continue
+    delay_samples = gcc_phat(aligned_recordings[BASE_NODE], aligned_recordings[name])
+    sound_delays[name] = delay_samples
+
+    delay_ms = delay_samples / SAMPLE_RATE * 1000
+    delay_m = delay_samples / SAMPLE_RATE * SPEED_OF_SOUND
+    print(f"{name}: heard the clap {delay_samples} samples ({delay_ms:.2f} ms, {delay_m:.2f} m) after {BASE_NODE}") #remove print later
 
