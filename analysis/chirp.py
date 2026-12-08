@@ -1,4 +1,5 @@
 import numpy as np
+from scipy.signal import butter, sosfiltfilt
 from config import SAMPLE_RATE, CHIRP_FREQUENCY_START, CHIRP_FREQUENCY_END, CHIRP_DURATION_S, CHIRP_SAMPLES
 
 
@@ -23,9 +24,16 @@ def compute_ncc_scores(recording: np.ndarray, reference: np.ndarray) -> np.ndarr
     return ncc_scores
 
 
+def keep_chirp_band(recording: np.ndarray) -> np.ndarray:
+    """Return the recording with only the chirp's frequencies left."""
+    filter_settings = butter(4, [CHIRP_FREQUENCY_START - 1000, CHIRP_FREQUENCY_END + 1000],
+                             btype="bandpass", fs=SAMPLE_RATE, output="sos")
+    return sosfiltfilt(filter_settings, recording)
+
+
 def find_chirp_start(recording: np.ndarray) -> int:
     """Return the sample where the chirp starts in the recording."""
-    recording = recording - recording.mean()  # remove DC offset
+    recording = keep_chirp_band(recording)
     ncc_scores = compute_ncc_scores(recording, make_reference_chirp())
     chirp_start_sample = np.argmax(np.abs(ncc_scores))
     return int(chirp_start_sample)

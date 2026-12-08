@@ -3,13 +3,14 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from config import SAMPLE_RATE
-from chirp import make_reference_chirp, compute_ncc_scores, find_chirp_start
+from chirp import make_reference_chirp, compute_ncc_scores, find_chirp_start, keep_chirp_band
 
 recording = np.load(sys.argv[1])
-recording = recording - recording.mean()  # remove DC offset
+recording = recording - recording.mean()
+filtered_recording = keep_chirp_band(recording)
 
 reference = make_reference_chirp()
-ncc_scores = compute_ncc_scores(recording, reference)
+ncc_scores = compute_ncc_scores(filtered_recording, reference)
 
 chirp_start_sample = find_chirp_start(recording)
 chirp_start_time = chirp_start_sample / SAMPLE_RATE
