@@ -2,9 +2,9 @@ import numpy as np
 from config import SAMPLE_RATE, SOUND_FREQUENCY_LOW, SOUND_FREQUENCY_HIGH
 
 
-def keep_sound_band(clock_difference: np.ndarray, n: int) -> np.ndarray:
+def keep_sound_band(clock_difference: np.ndarray, fft_length: int) -> np.ndarray:
     """Give only the frequencies where everyday sounds live a vote."""
-    frequencies = np.fft.rfftfreq(n, 1 / SAMPLE_RATE)  # frequency for each spectrum value
+    frequencies = np.fft.rfftfreq(fft_length, 1 / SAMPLE_RATE)  # frequency for each spectrum value
     outside_sound_band = (frequencies < SOUND_FREQUENCY_LOW) | (frequencies > SOUND_FREQUENCY_HIGH)
     clock_difference[outside_sound_band] = 0
     return clock_difference
@@ -12,12 +12,12 @@ def keep_sound_band(clock_difference: np.ndarray, n: int) -> np.ndarray:
 
 def gcc_phat(base_recording: np.ndarray, node_recording: np.ndarray) -> int:
     """Return how many samples later the sound arrives in node_recording than in base_recording."""
-    n = len(base_recording) + len(node_recording)
-    base_spectrum = np.fft.rfft(base_recording, n)
-    node_spectrum = np.fft.rfft(node_recording, n)
+    fft_length = len(base_recording) + len(node_recording) # long enough to avoid wrap-around
+    base_spectrum = np.fft.rfft(base_recording, fft_length)
+    node_spectrum = np.fft.rfft(node_recording, fft_length)
     cross_spectrum = np.conj(base_spectrum) * node_spectrum
     clock_difference = cross_spectrum / (np.abs(cross_spectrum) + 1e-12)  # PHAT
-    clock_difference = keep_sound_band(clock_difference, n)
-    votes = np.fft.irfft(clock_difference, n)
+    clock_difference = keep_sound_band(clock_difference, fft_length)
+    votes = np.fft.irfft(clock_difference, fft_length)
     votes = np.fft.fftshift(votes)
-    return int(np.argmax(votes)) - n // 2
+    return int(np.argmax(votes)) - fft_length // 2
