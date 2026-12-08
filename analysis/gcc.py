@@ -1,4 +1,13 @@
 import numpy as np
+from config import SAMPLE_RATE, SOUND_FREQUENCY_LOW, SOUND_FREQUENCY_HIGH
+
+
+def keep_sound_band(clock_difference: np.ndarray, n: int) -> np.ndarray:
+    """Give only the frequencies where everyday sounds live a vote."""
+    frequencies = np.fft.rfftfreq(n, 1 / SAMPLE_RATE)  # frequency for each spectrum value
+    outside_sound_band = (frequencies < SOUND_FREQUENCY_LOW) | (frequencies > SOUND_FREQUENCY_HIGH)
+    clock_difference[outside_sound_band] = 0
+    return clock_difference
 
 
 def gcc_phat(base_recording: np.ndarray, node_recording: np.ndarray) -> int:
@@ -8,6 +17,7 @@ def gcc_phat(base_recording: np.ndarray, node_recording: np.ndarray) -> int:
     node_spectrum = np.fft.rfft(node_recording, n)
     cross_spectrum = np.conj(base_spectrum) * node_spectrum
     clock_difference = cross_spectrum / (np.abs(cross_spectrum) + 1e-12)  # PHAT
+    clock_difference = keep_sound_band(clock_difference, n)
     votes = np.fft.irfft(clock_difference, n)
     votes = np.fft.fftshift(votes)
     return int(np.argmax(votes)) - n // 2
