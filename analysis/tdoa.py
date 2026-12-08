@@ -2,7 +2,7 @@ import sys
 import numpy as np
 import math
 
-from config import NODES, SAMPLE_RATE, SPEED_OF_SOUND, SPEAKER_POSITION, BASE_NODE
+from config import NODES, SAMPLE_RATE, SPEED_OF_SOUND, SPEAKER_POSITION, BASE_NODE, RECORDINGS_FOLDER
 from chirp import find_chirp_start
 from gcc import gcc_phat
 
@@ -10,7 +10,7 @@ timestamp = sys.argv[1]
 
 recordings = {}
 for name in NODES:
-    recording = np.load(f"recordings/{timestamp}_{name}.npy")
+    recording = np.load(f"{RECORDINGS_FOLDER}/{timestamp}_{name}.npy")
     recordings[name] = recording - recording.mean()  # remove DC offset
 
 chirp_starts = {}

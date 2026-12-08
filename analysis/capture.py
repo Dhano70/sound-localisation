@@ -4,7 +4,7 @@ import sys
 import numpy as np
 import os
 
-from config import NODES, BAUD_RATE
+from config import NODES, BAUD_RATE, RECORDINGS_FOLDER
 
 
 def fetch_recording(ser):
@@ -57,10 +57,10 @@ try:
                 sys.exit(1)
 
     timestamp = time.strftime("%Y-%m-%d_%H-%M-%S")
-    os.makedirs("recordings", exist_ok=True)
+    os.makedirs(RECORDINGS_FOLDER, exist_ok=True)
     for name, ser in connections.items():
         recording = fetch_recording(ser)
-        filename = f"recordings/{timestamp}_{name}.npy"
+        filename = f"{RECORDINGS_FOLDER}/{timestamp}_{name}.npy"
         np.save(filename, recording)
         print(f"saved {filename} ({len(recording)} samples)")
 finally:
