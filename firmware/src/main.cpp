@@ -75,6 +75,13 @@ void handle_record() {
   server.send(200, "text/plain", "RECORDED");
 }
 
+void handle_samples() {
+  size_t byte_count = samples_recorded * sizeof(int32_t);
+  server.setContentLength(byte_count);
+  server.send(200, "application/octet-stream", "");
+  server.sendContent((const char *)audio_buffer, byte_count);
+}
+
 void setup() {
   Serial.begin(921600);
 
@@ -154,6 +161,7 @@ void setup() {
   }
 
   server.on("/record", handle_record); 
+  server.on("/samples", handle_samples);
   server.begin();
 }
 
@@ -166,7 +174,6 @@ void loop() {
       Serial.println("ERROR");
       return;
     }
-    
     record_with_chirp();
     Serial.println("RECORDED");
   }
