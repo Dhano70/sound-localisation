@@ -1,5 +1,8 @@
 #include <Arduino.h>
+#include <WiFi.h>
+#include <WebServer.h>
 #include "driver/i2s.h"
+#include "secrets.h"
 
 // Microphone pins
 #define PIN_WS 40
@@ -28,6 +31,7 @@
 int32_t *audio_buffer;
 int16_t tone_buffer[CHIRP_FRAMES * AMP_CHANNELS];
 size_t samples_recorded = 0;
+WebServer server(80);
 
 /* Helper functions */
 void play_tone() {
@@ -55,8 +59,35 @@ void clear_mic_buffer() {
   } while (bytes_discarded > 0);
 }
 
+void record_with_chirp() {
+  clear_mic_buffer();
+  samples_recorded = record(0, SAMPLES_BEFORE_BEEP);
+  play_tone();
+  samples_recorded += record(SAMPLES_BEFORE_BEEP, NUM_SAMPLES - SAMPLES_BEFORE_BEEP);
+}
+
+void handle_record() {
+  if (audio_buffer == NULL) {
+    server.send(500, "text/plain", "ERROR");
+    return;
+  }
+  record_with_chirp();
+  server.send(200, "text/plain", "RECORDED");
+}
+
 void setup() {
   Serial.begin(921600);
+
+  /* connect node to wifi */
+  WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
+  Serial.print("connecting to wifi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println();
+  Serial.print("IP address: ");
+  Serial.println(WiFi.localIP());
 
   /* I2S settings to read the INMP441 microphone */
   i2s_config_t i2s_config_mic = {
@@ -121,9 +152,13 @@ void setup() {
     tone_buffer[i * AMP_CHANNELS] = sample; 
     tone_buffer[i * AMP_CHANNELS + 1] = sample; 
   }
+
+  server.on("/record", handle_record); 
+  server.begin();
 }
 
 void loop() {
+  server.handleClient();
   int command = Serial.read();
 
   if (command == 'r'){
@@ -132,10 +167,7 @@ void loop() {
       return;
     }
     
-    clear_mic_buffer();
-    samples_recorded = record(0, SAMPLES_BEFORE_BEEP);
-    play_tone();
-    samples_recorded += record(SAMPLES_BEFORE_BEEP, NUM_SAMPLES - SAMPLES_BEFORE_BEEP);
+    record_with_chirp();
     Serial.println("RECORDED");
   }
 
