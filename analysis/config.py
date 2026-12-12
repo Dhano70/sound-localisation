@@ -10,7 +10,7 @@ CHIRP_SAMPLES = SAMPLE_RATE * CHIRP_DURATION_MS // 1000
 BAUD_RATE = 921600
 
 # Recordings: capture.py saves here, tdoa.py reads from here
-RECORDINGS_FOLDER = "recordings/claps_48khz"
+RECORDINGS_FOLDER = "recordings/wifi/claps"
 
 # GCC-PHAT only uses these frequencies
 SOUND_FREQUENCY_LOW = 100
