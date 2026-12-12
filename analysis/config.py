@@ -22,6 +22,6 @@ SPEED_OF_SOUND = 343  # m/s, at 20 °C
 SPEAKER_POSITION = (0.0, 0.10)
 BASE_NODE = "base"
 NODES = {
-    "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "192.168.2.27", "position": (0.0, 0.0)},
-    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "192.168.2.29", "position": (0.0, 0.54)},
+    "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "172.20.10.4", "position": (0.0, 0.0)},
+    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.3", "position": (0.0, 0.54)},
 }

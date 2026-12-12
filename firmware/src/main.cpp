@@ -165,6 +165,8 @@ void handle_serial_command() {
 // --- Wifi ---
 void connect_to_wifi() {
   WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
+  WiFi.setSleep(false);
+  WiFi.setAutoReconnect(true);
   Serial.print("Connecting to WiFi");
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
