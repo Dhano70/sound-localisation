@@ -10,7 +10,7 @@ CHIRP_SAMPLES = SAMPLE_RATE * CHIRP_DURATION_MS // 1000
 BAUD_RATE = 921600
 
 # Recordings: capture.py saves here, tdoa.py reads from here
-RECORDINGS_FOLDER = "recordings/wifi/claps"
+RECORDINGS_FOLDER = "recordings/wifi/claps_powerbank"
 
 # GCC-PHAT only uses these frequencies
 SOUND_FREQUENCY_LOW = 100
@@ -23,5 +23,6 @@ SPEAKER_POSITION = (0.0, 0.10)
 BASE_NODE = "base"
 NODES = {
     "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "172.20.10.4", "position": (0.0, 0.0)},
-    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.3", "position": (0.0, 0.54)},
+    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.5", "position": (0.0, 0.54)},
+    "node2": {"port": "/dev/cu.usbmodem5B3E0924431", "ip": "172.20.10.3", "position": (0.0, 0.54)}
 }
