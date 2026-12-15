@@ -1,6 +1,6 @@
 import numpy as np
 from scipy.signal import butter, sosfiltfilt, hilbert
-from config import SAMPLE_RATE, CHIRP_FREQUENCY_START, CHIRP_FREQUENCY_END, CHIRP_DURATION_S, CHIRP_SAMPLES
+from config import SAMPLE_RATE, CHIRP_FREQUENCY_START, CHIRP_FREQUENCY_END, CHIRP_DURATION_S, CHIRP_SAMPLES, CHIRP_SEARCH_MARGIN_S
 
 
 def make_reference_chirp() -> np.ndarray:
@@ -35,5 +35,13 @@ def find_chirp_start(recording: np.ndarray) -> int:
     """Return the sample where the chirp starts in the recording."""
     recording = keep_chirp_band(recording)
     ncc_scores = compute_ncc_scores(recording, make_reference_chirp())
-    chirp_start_sample = np.argmax(np.abs(hilbert(ncc_scores)))
+    envelope = np.abs(hilbert(ncc_scores))
+
+    # only look near the moment the chirp is played
+    middle = len(recording) // 2
+    margin = int(CHIRP_SEARCH_MARGIN_S * SAMPLE_RATE)
+    search_start = middle - margin
+    search_end = middle + margin
+
+    chirp_start_sample = search_start + np.argmax(envelope[search_start:search_end])
     return int(chirp_start_sample)

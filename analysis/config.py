@@ -12,6 +12,9 @@ BAUD_RATE = 921600
 # Recordings: capture.py saves here, tdoa.py reads from here
 RECORDINGS_FOLDER = "recordings/wifi/claps_3nodes"
 
+# Chirp detection: only search this close to the middle of the recording
+CHIRP_SEARCH_MARGIN_S = 0.3
+
 # GCC-PHAT only uses these frequencies
 SOUND_FREQUENCY_LOW = 100
 SOUND_FREQUENCY_HIGH = 8000
