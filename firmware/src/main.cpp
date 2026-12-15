@@ -24,7 +24,7 @@
 // Chirp constants
 #define CHIRP_FREQUENCY_START 16000
 #define CHIRP_FREQUENCY_END 20000
-#define CHIRP_DURATION_MS 50
+#define CHIRP_DURATION_MS 200
 #define CHIRP_AMPLITUDE 16000
 #define CHIRP_FRAMES (SAMPLE_RATE * CHIRP_DURATION_MS / 1000)
 
@@ -45,8 +45,8 @@ void setup_microphone() {
     .channel_format = I2S_CHANNEL_FMT_ONLY_LEFT,
     .communication_format = I2S_COMM_FORMAT_STAND_I2S,
     .intr_alloc_flags = 0,
-    .dma_buf_count = 8,
-    .dma_buf_len = 256
+    .dma_buf_count = 16,
+    .dma_buf_len = 1024
   };
   i2s_driver_install(I2S_NUM_0, &i2s_config_mic, 0, NULL);
   const i2s_pin_config_t pin_config_mic = {

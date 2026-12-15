@@ -2,7 +2,7 @@
 SAMPLE_RATE = 48000
 CHIRP_FREQUENCY_START = 16000
 CHIRP_FREQUENCY_END = 20000
-CHIRP_DURATION_MS = 50
+CHIRP_DURATION_MS = 200
 CHIRP_DURATION_S = CHIRP_DURATION_MS / 1000
 CHIRP_SAMPLES = SAMPLE_RATE * CHIRP_DURATION_MS // 1000
 
@@ -10,7 +10,7 @@ CHIRP_SAMPLES = SAMPLE_RATE * CHIRP_DURATION_MS // 1000
 BAUD_RATE = 921600
 
 # Recordings: capture.py saves here, tdoa.py reads from here
-RECORDINGS_FOLDER = "recordings/wifi/claps_3nodes"
+RECORDINGS_FOLDER = "recordings/wifi/claps_3nodes_chirp200s"
 
 # Chirp detection: only search this close to the middle of the recording
 CHIRP_SEARCH_MARGIN_S = 0.3
