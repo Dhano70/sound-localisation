@@ -1,6 +1,18 @@
 import numpy as np
 from scipy.signal import butter, sosfiltfilt, hilbert
-from config import SAMPLE_RATE, CHIRP_FREQUENCY_START, CHIRP_FREQUENCY_END, CHIRP_DURATION_S, CHIRP_SAMPLES, CHIRP_SEARCH_MARGIN_S
+from config import (
+    SAMPLE_RATE,
+    CHIRP_FREQUENCY_START, CHIRP_FREQUENCY_END,
+    CHIRP_SAMPLES, CHIRP_DURATION_S, CHIRP_FADE_SAMPLES,
+    CHIRP_SEARCH_MARGIN_S
+)
+
+
+def fade_volume() -> np.ndarray:
+    """Return a factor (0 to 1) per sample that fades the chirp in and out."""
+    sample_numbers = np.arange(CHIRP_SAMPLES)
+    samples_from_edge = np.minimum(sample_numbers, CHIRP_SAMPLES - 1 - sample_numbers)
+    return np.minimum(samples_from_edge / CHIRP_FADE_SAMPLES, 1.0)
 
 
 def make_reference_chirp() -> np.ndarray:
@@ -8,7 +20,7 @@ def make_reference_chirp() -> np.ndarray:
     reference_times = np.arange(CHIRP_SAMPLES) / SAMPLE_RATE
     frequency_slope = (CHIRP_FREQUENCY_END - CHIRP_FREQUENCY_START) / CHIRP_DURATION_S  # Hz per second
     waves_passed = CHIRP_FREQUENCY_START * reference_times + frequency_slope / 2 * reference_times ** 2
-    reference = np.sin(2 * np.pi * waves_passed)
+    reference = np.sin(2 * np.pi * waves_passed) * fade_volume()
     return reference
 
 

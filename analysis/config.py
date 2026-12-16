@@ -5,12 +5,14 @@ CHIRP_FREQUENCY_END = 20000
 CHIRP_DURATION_MS = 200
 CHIRP_DURATION_S = CHIRP_DURATION_MS / 1000
 CHIRP_SAMPLES = SAMPLE_RATE * CHIRP_DURATION_MS // 1000
+CHIRP_FADE_MS = 10
+CHIRP_FADE_SAMPLES = SAMPLE_RATE * CHIRP_FADE_MS // 1000
 
 # Serial
 BAUD_RATE = 921600
 
 # Recordings: capture.py saves here, tdoa.py reads from here
-RECORDINGS_FOLDER = "recordings/wifi/fade_noclap"
+RECORDINGS_FOLDER = "recordings/wifi/linear_fade_clap"
 
 # Chirp detection: only search this close to the middle of the recording
 CHIRP_SEARCH_MARGIN_S = 0.3

@@ -29,6 +29,8 @@
 #define CHIRP_FRAMES (SAMPLE_RATE * CHIRP_DURATION_MS / 1000)
 #define CHIRP_PADDING_FRAMES 1024  // silence before and after the chirp
 #define PADDED_CHIRP_FRAMES (CHIRP_FRAMES + 2 * CHIRP_PADDING_FRAMES)
+#define CHIRP_FADE_MS 10
+#define CHIRP_FADE_FRAMES (SAMPLE_RATE * CHIRP_FADE_MS / 1000)
 
 // Globals
 int32_t *audio_buffer;
@@ -93,6 +95,14 @@ void allocate_audio_buffer() {
   }
 }
 
+float fade_volume(size_t i) {
+  size_t frames_from_edge = min(i, CHIRP_FRAMES - 1 - i);  
+  if (frames_from_edge >= CHIRP_FADE_FRAMES) {
+    return 1.0;                                            
+  }
+  return (float)frames_from_edge / CHIRP_FADE_FRAMES; // near an edge: from 0 up to 1
+}
+
 void generate_chirp() {
   const float duration_s = CHIRP_DURATION_MS / 1000.0;
   const float frequency_slope = (CHIRP_FREQUENCY_END - CHIRP_FREQUENCY_START) / duration_s;  // Hz per second
@@ -100,7 +110,7 @@ void generate_chirp() {
   for (size_t i = 0; i < CHIRP_FRAMES; i++) {
     float t = i / (float)SAMPLE_RATE;
     float waves_passed = CHIRP_FREQUENCY_START * t + frequency_slope / 2 * t * t;
-    int16_t sample = (int16_t)(CHIRP_AMPLITUDE * sin(2 * PI * waves_passed));
+    int16_t sample = (int16_t)(CHIRP_AMPLITUDE * fade_volume(i) * sin(2 * PI * waves_passed));
 
     // same sample in both channels, so it works with any SD setting
     tone_buffer[(CHIRP_PADDING_FRAMES + i) * AMP_CHANNELS] = sample;
