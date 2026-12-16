@@ -24,10 +24,10 @@ SOUND_FREQUENCY_HIGH = 8000
 SPEED_OF_SOUND = 343  # m/s, at 20 °C
 
 # Setup: positions in metres (x, y), measured from one fixed point (origin)
-SPEAKER_POSITION = (0.0, 0.10)
+SPEAKER_POSITION = (0.0, 0.10, 0.0)
 BASE_NODE = "base"
 NODES = {
-    "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "172.20.10.4", "position": (0.0, 0.0)},
-    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.5", "position": (0.0, 0.54)},
-    "node2": {"port": "/dev/cu.usbmodem5B3E0924431", "ip": "172.20.10.3", "position": (0.5, 0.27)}
+    "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "172.20.10.4", "position": (0.0, 0.0, 0.0)},
+    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.5", "position": (0.0, 0.54, 0.0)},
+    "node2": {"port": "/dev/cu.usbmodem5B3E0924431", "ip": "172.20.10.3", "position": (0.5, 0.27, 0.0)}
 }
