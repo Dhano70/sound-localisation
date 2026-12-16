@@ -25,12 +25,14 @@
 #define CHIRP_FREQUENCY_START 16000
 #define CHIRP_FREQUENCY_END 20000
 #define CHIRP_DURATION_MS 200
-#define CHIRP_AMPLITUDE 16000
+#define CHIRP_AMPLITUDE 8000
 #define CHIRP_FRAMES (SAMPLE_RATE * CHIRP_DURATION_MS / 1000)
+#define CHIRP_PADDING_FRAMES 1024  // silence before and after the chirp
+#define PADDED_CHIRP_FRAMES (CHIRP_FRAMES + 2 * CHIRP_PADDING_FRAMES)
 
 // Globals
 int32_t *audio_buffer;
-int16_t tone_buffer[CHIRP_FRAMES * AMP_CHANNELS];
+int16_t tone_buffer[PADDED_CHIRP_FRAMES * AMP_CHANNELS];
 size_t samples_recorded = 0;
 WebServer server(80);
 
@@ -68,8 +70,8 @@ void setup_amplifier() {
     .channel_format = I2S_CHANNEL_FMT_RIGHT_LEFT,
     .communication_format = I2S_COMM_FORMAT_STAND_I2S,
     .intr_alloc_flags = 0,
-    .dma_buf_count = 8,
-    .dma_buf_len = 256,
+    .dma_buf_count = 16,
+    .dma_buf_len = 1024,
     .use_apll = false,
     .tx_desc_auto_clear = true
   };
@@ -101,8 +103,8 @@ void generate_chirp() {
     int16_t sample = (int16_t)(CHIRP_AMPLITUDE * sin(2 * PI * waves_passed));
 
     // same sample in both channels, so it works with any SD setting
-    tone_buffer[i * AMP_CHANNELS] = sample; 
-    tone_buffer[i * AMP_CHANNELS + 1] = sample; 
+    tone_buffer[(CHIRP_PADDING_FRAMES + i) * AMP_CHANNELS] = sample;
+    tone_buffer[(CHIRP_PADDING_FRAMES + i) * AMP_CHANNELS + 1] = sample;
   }
 }
 
