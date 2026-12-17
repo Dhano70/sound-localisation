@@ -1,5 +1,8 @@
+import sys
 import math
 import numpy as np
+
+from tdoa import measure_delays
 from config import (
     NODES, BASE_NODE, SPEED_OF_SOUND, SAMPLE_RATE,
     SEARCH_AREA_MIN, SEARCH_AREA_MAX, COARSE_GRID_STEP, FINE_GRID_STEP
@@ -65,3 +68,10 @@ def locate(measured_delays: dict) -> tuple:
     x_values, y_values, z_values = grid_axes(fine_low, fine_high, FINE_GRID_STEP)
     fine_point = best_grid_point(x_values, y_values, z_values, measured_delays)
     return fine_point
+
+
+if __name__ == "__main__":
+    timestamp = sys.argv[1]
+    delays = measure_delays(timestamp)
+    x, y, z = locate(delays)
+    print(f"Sound at x = {x:.3f} m, y = {y:.3f} m, z = {z:.3f} m")
