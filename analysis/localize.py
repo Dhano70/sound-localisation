@@ -1,9 +1,10 @@
 import math
 import numpy as np
-from config import(
+from config import (
     NODES, BASE_NODE, SPEED_OF_SOUND, SAMPLE_RATE,
-    SEARCH_AREA_MIN, SEARCH_AREA_MAX, COARSE_GRID_STEP,
+    SEARCH_AREA_MIN, SEARCH_AREA_MAX, COARSE_GRID_STEP, FINE_GRID_STEP
 )
+
 
 def predicted_delays(point: tuple) -> dict:
     """Return how many samples later each node would hear a sound from point than the base."""
@@ -36,10 +37,8 @@ def grid_axes(low_corner: tuple, high_corner: tuple, step: float) -> tuple:
     return x_values, y_values, z_values
 
 
-def locate(measured_delays: dict) -> tuple:
-    """Return the grid point that best fits the measured delays."""
-    x_values, y_values, z_values = grid_axes(SEARCH_AREA_MIN, SEARCH_AREA_MAX, COARSE_GRID_STEP)
-
+def best_grid_point(x_values, y_values, z_values, measured_delays: dict) -> tuple:
+    """Return the point of this grid with the smallest delay error."""
     best_point = None
     best_error = float("inf")
     for x in x_values:
@@ -50,3 +49,19 @@ def locate(measured_delays: dict) -> tuple:
                     best_error = error
                     best_point = (x, y, z)
     return best_point
+
+
+def locate(measured_delays: dict) -> tuple:
+    """Return the sound's position: coarse grid first, then a fine grid around the best point."""
+    x_values, y_values, z_values = grid_axes(SEARCH_AREA_MIN, SEARCH_AREA_MAX, COARSE_GRID_STEP)
+    coarse_point = best_grid_point(x_values, y_values, z_values, measured_delays)
+    
+    fine_low = []
+    fine_high = []
+    for axis in range(3):
+        fine_low.append(max(coarse_point[axis] - COARSE_GRID_STEP, SEARCH_AREA_MIN[axis]))
+        fine_high.append(min(coarse_point[axis] + COARSE_GRID_STEP, SEARCH_AREA_MAX[axis]))
+    
+    x_values, y_values, z_values = grid_axes(fine_low, fine_high, FINE_GRID_STEP)
+    fine_point = best_grid_point(x_values, y_values, z_values, measured_delays)
+    return fine_point
