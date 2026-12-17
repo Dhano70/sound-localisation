@@ -1,5 +1,9 @@
 import math
-from config import NODES, BASE_NODE, SPEED_OF_SOUND, SAMPLE_RATE
+import numpy as np
+from config import(
+    NODES, BASE_NODE, SPEED_OF_SOUND, SAMPLE_RATE,
+    SEARCH_AREA_MIN, SEARCH_AREA_MAX, COARSE_GRID_STEP,
+)
 
 def predicted_delays(point: tuple) -> dict:
     """Return how many samples later each node would hear a sound from point than the base."""
@@ -12,3 +16,37 @@ def predicted_delays(point: tuple) -> dict:
         distance_difference = math.dist(point, info["position"]) - base_distance
         delays[name] = distance_difference / SPEED_OF_SOUND * SAMPLE_RATE
     return delays
+
+
+def delay_error(point: tuple, measured_delays: dict) -> float:
+    """Return how badly point fits the measured delays (0 is a perfect fit)."""
+    predicted = predicted_delays(point)
+
+    total_error = 0
+    for name, measured in measured_delays.items():
+        total_error += (measured - predicted[name]) ** 2
+    return total_error
+
+
+def grid_axes(low_corner: tuple, high_corner: tuple, step: float) -> tuple:
+    """Return the x, y and z values of a grid with this step inside the box."""
+    x_values = np.arange(low_corner[0], high_corner[0] + step, step)
+    y_values = np.arange(low_corner[1], high_corner[1] + step, step)
+    z_values = np.arange(low_corner[2], high_corner[2] + step, step)
+    return x_values, y_values, z_values
+
+
+def locate(measured_delays: dict) -> tuple:
+    """Return the grid point that best fits the measured delays."""
+    x_values, y_values, z_values = grid_axes(SEARCH_AREA_MIN, SEARCH_AREA_MAX, COARSE_GRID_STEP)
+
+    best_point = None
+    best_error = float("inf")
+    for x in x_values:
+        for y in y_values:
+            for z in z_values:
+                error = delay_error((x, y, z), measured_delays)
+                if error < best_error:
+                    best_error = error
+                    best_point = (x, y, z)
+    return best_point

@@ -23,6 +23,11 @@ SOUND_FREQUENCY_HIGH = 8000
 
 SPEED_OF_SOUND = 343  # m/s, at 20 °C
 
+# Localisation: search box (corners in metres) and grid step
+SEARCH_AREA_MIN = (-0.5, -0.5, 0.0)
+SEARCH_AREA_MAX = (1.0, 1.0, 0.0) # z = 0 until a 4th node at another height is added
+COARSE_GRID_STEP = 0.05
+
 # Setup: positions in metres (x, y), measured from one fixed point (origin)
 SPEAKER_POSITION = (0.0, 0.10, 0.0)
 BASE_NODE = "base"
