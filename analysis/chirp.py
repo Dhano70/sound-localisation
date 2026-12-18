@@ -55,5 +55,11 @@ def find_chirp_start(recording: np.ndarray) -> int:
     search_start = middle - margin
     search_end = middle + margin
 
-    chirp_start_sample = search_start + np.argmax(envelope[search_start:search_end])
+    # pick the first strong peak isntead of the highest peak
+    search_envelope = envelope[search_start:search_end]
+    strong_enough = search_envelope > 0.5 * search_envelope.max()
+    first_strong = np.argmax(strong_enough) 
+    peak_top = first_strong + np.argmax(search_envelope[first_strong : first_strong + 48])
+
+    chirp_start_sample = search_start + peak_top
     return int(chirp_start_sample)
