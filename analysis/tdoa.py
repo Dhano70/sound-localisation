@@ -1,17 +1,20 @@
 import numpy as np
 import math
+from scipy.signal import butter, sosfiltfilt
 
-from config import NODES, SAMPLE_RATE, SPEED_OF_SOUND, SPEAKER_POSITION, BASE_NODE, RECORDINGS_FOLDER
+from config import NODES, SAMPLE_RATE, SPEED_OF_SOUND, SPEAKER_POSITION, BASE_NODE, RECORDINGS_FOLDER, SOUND_FREQUENCY_LOW
 from chirp import find_chirp_start
 from gcc import gcc_phat
 
 
 def measure_delays(timestamp: str) -> dict:
     """Return how many samples later each node heard the sound than the base, for one recording."""
+    high_pass = butter(4, SOUND_FREQUENCY_LOW, btype="highpass", fs=SAMPLE_RATE, output="sos")
+
     recordings = {}
     for name in NODES:
         recording = np.load(f"{RECORDINGS_FOLDER}/{timestamp}_{name}.npy")
-        recordings[name] = recording - recording.mean()  # remove DC offset
+        recordings[name] = sosfiltfilt(high_pass, recording)  # remove the slow drift (below 100 Hz)
 
     chirp_starts = {}
     for name, recording in recordings.items():
