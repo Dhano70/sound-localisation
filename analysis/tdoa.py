@@ -42,7 +42,9 @@ def measure_delays(timestamp: str) -> dict:
     for name in NODES:
         if name == BASE_NODE:
             continue
-        delay_samples = gcc_phat(aligned_recordings[BASE_NODE], aligned_recordings[name])
+        base_to_node = math.dist(NODES[BASE_NODE]["position"], NODES[name]["position"])
+        max_delay = math.ceil(base_to_node / SPEED_OF_SOUND * SAMPLE_RATE) + 5  # +5 for measuring errors
+        delay_samples = gcc_phat(aligned_recordings[BASE_NODE], aligned_recordings[name], max_delay)
         sound_delays[name] = delay_samples
 
         delay_ms = delay_samples / SAMPLE_RATE * 1000

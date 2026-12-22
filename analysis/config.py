@@ -12,7 +12,7 @@ CHIRP_FADE_SAMPLES = SAMPLE_RATE * CHIRP_FADE_MS // 1000
 BAUD_RATE = 921600
 
 # Recordings: capture.py saves here, tdoa.py reads from here
-RECORDINGS_FOLDER = "recordings/room/p1_handclap"
+RECORDINGS_FOLDER = "recordings/room2/p1_2"
 
 # Chirp detection: only search this close to the middle of the recording
 CHIRP_SEARCH_MARGIN_S = 0.3
@@ -25,16 +25,16 @@ SPEED_OF_SOUND = 343  # m/s, at 20 °C
 
 # Localisation: search box (corners in metres) and grid step
 SEARCH_AREA_MIN = (0.0, 0.0, 0.0)
-SEARCH_AREA_MAX = (4.34, 3.83, 2.40)
+SEARCH_AREA_MAX = (4.21, 3.84, 2.40)
 COARSE_GRID_STEP = 0.05
 FINE_GRID_STEP = 0.005
 
 # Setup: positions in metres (x, y, z), measured from one fixed point (origin)
-SPEAKER_POSITION = (3.38, 2.98, 0.77)
+SPEAKER_POSITION = (2.78, 0.34, 0.82)
 BASE_NODE = "base"
 NODES = {
-    "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "172.20.10.5", "position": (3.38, 3.08, 0.77)},
-    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.7", "position": (3.46, 0.60, 0.02)},
-    "node2": {"port": "/dev/cu.usbmodem5B3E0924431", "ip": "172.20.10.6", "position": (1.14, 3.33, 2.37)},
-    "node3": {"port": "/dev/cu.usbmodem5CE60442861", "ip": "172.20.10.2", "position": (0.55, 0.34, 1.40)}
+    "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "172.20.10.5", "position": (2.78, 0.24, 0.82)},
+    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.7", "position": (2.77, 1.83, 0.66)},
+    "node2": {"port": "/dev/cu.usbmodem5B3E0924431", "ip": "172.20.10.6", "position": (0.38, 0.7, 1.2)},
+    "node3": {"port": "/dev/cu.usbmodem5CE60442861", "ip": "172.20.10.2", "position": (0.58, 2.27, 1.68)}
 }
