@@ -11,7 +11,7 @@ CHIRP_FADE_SAMPLES = SAMPLE_RATE * CHIRP_FADE_MS // 1000
 # Serial
 BAUD_RATE = 921600
 
-# Recordings: capture.py saves here, tdoa.py reads from here
+# Recordings: capture_wifi.py saves here, lozalize.py reads from here
 RECORDINGS_FOLDER = "recordings/room2/p1_2"
 
 # Chirp detection: only search this close to the middle of the recording

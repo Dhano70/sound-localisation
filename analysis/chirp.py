@@ -16,7 +16,7 @@ def fade_volume() -> np.ndarray:
 
 
 def make_reference_chirp() -> np.ndarray:
-    """Return a clean copy of the chirp the speaker plays"""
+    """Return a clean copy of the chirp the speaker plays."""
     reference_times = np.arange(CHIRP_SAMPLES) / SAMPLE_RATE
     frequency_slope = (CHIRP_FREQUENCY_END - CHIRP_FREQUENCY_START) / CHIRP_DURATION_S  # Hz per second
     waves_passed = CHIRP_FREQUENCY_START * reference_times + frequency_slope / 2 * reference_times ** 2
@@ -55,11 +55,11 @@ def find_chirp_start(recording: np.ndarray) -> int:
     search_start = middle - margin
     search_end = middle + margin
 
-    # pick the first strong peak isntead of the highest peak
+     # echoes arrive later than the direct chirp, so take first strong peak instead of the highest
     search_envelope = envelope[search_start:search_end]
     strong_enough = search_envelope > 0.5 * search_envelope.max()
-    first_strong = np.argmax(strong_enough) 
-    peak_top = first_strong + np.argmax(search_envelope[first_strong : first_strong + 48])
+    first_strong = np.argmax(strong_enough)
+    peak_top = first_strong + np.argmax(search_envelope[first_strong : first_strong + 48]) # 48 samples = 1 ms
 
     chirp_start_sample = search_start + peak_top
     return int(chirp_start_sample)
