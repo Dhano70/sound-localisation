@@ -12,7 +12,7 @@ CHIRP_FADE_SAMPLES = SAMPLE_RATE * CHIRP_FADE_MS // 1000
 BAUD_RATE = 921600
 
 # Recordings: capture_wifi.py saves here, lozalize.py reads from here
-RECORDINGS_FOLDER = "recordings/room2/p1_2"
+RECORDINGS_FOLDER = "recordings/room2/p1_gain3_2"
 
 # Chirp detection: only search this close to the middle of the recording
 CHIRP_SEARCH_MARGIN_S = 0.3
@@ -33,8 +33,8 @@ FINE_GRID_STEP = 0.005
 SPEAKER_POSITION = (2.78, 0.34, 0.82)
 BASE_NODE = "base"
 NODES = {
-    "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "172.20.10.5", "position": (2.78, 0.24, 0.82)},
-    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.7", "position": (2.77, 1.83, 0.66)},
-    "node2": {"port": "/dev/cu.usbmodem5B3E0924431", "ip": "172.20.10.6", "position": (0.38, 0.7, 1.2)},
-    "node3": {"port": "/dev/cu.usbmodem5CE60442861", "ip": "172.20.10.2", "position": (0.58, 2.27, 1.68)}
+    "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "172.20.10.5", "position": (2.80, 0.24, 0.82)},
+    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.7", "position": (2.68, 1.80, 0.66)},
+    "node2": {"port": "/dev/cu.usbmodem5B3E0924431", "ip": "172.20.10.6", "position": (0.4, 0.7, 1.2)},
+    "node3": {"port": "/dev/cu.usbmodem5CE60442861", "ip": "172.20.10.2", "position": (0.58, 2.28, 1.68)}
 }
