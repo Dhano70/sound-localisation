@@ -28,12 +28,12 @@ def loudness_envelope(recording: np.ndarray) -> np.ndarray:
 def find_sound_starts(aligned_recordings: dict) -> dict:
     """Return per node the first sample where the loudest sound rises above the noise."""
     envelopes = {name: loudness_envelope(recording) for name, recording in aligned_recordings.items()}
-    signal_to_noise = sum(envelopes.values())
+    combined_loudness = sum(envelopes.values())
 
     skip_edge = int(0.1 * SAMPLE_RATE)  # a sound cut off by the start or end of the recording can't be used
-    signal_to_noise[:skip_edge] = 0
-    signal_to_noise[-skip_edge:] = 0
-    loudest = int(np.argmax(signal_to_noise))
+    combined_loudness[:skip_edge] = 0
+    combined_loudness[-skip_edge:] = 0
+    loudest = int(np.argmax(combined_loudness))
 
     search_start = loudest - int(0.05 * SAMPLE_RATE)
     search_end = loudest + int(0.01 * SAMPLE_RATE)
