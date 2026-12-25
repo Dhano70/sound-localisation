@@ -1,5 +1,5 @@
 import numpy as np
-from config import SAMPLE_RATE, SOUND_FREQUENCY_LOW, SOUND_FREQUENCY_HIGH
+from config import SAMPLE_RATE, SOUND_FREQUENCY_LOW, SOUND_FREQUENCY_HIGH, SEARCH_AROUND_ROUGH_DELAY
 
 
 def keep_sound_band(clock_difference: np.ndarray, fft_length: int) -> np.ndarray:
@@ -10,7 +10,7 @@ def keep_sound_band(clock_difference: np.ndarray, fft_length: int) -> np.ndarray
     return clock_difference
 
 
-def gcc_phat(base_recording: np.ndarray, node_recording: np.ndarray, max_delay: int) -> int:
+def gcc_phat(base_recording: np.ndarray, node_recording: np.ndarray, max_delay: int, rough_delay: int) -> int:
     """Return how many samples later the sound arrives in node_recording than in base_recording."""
     fft_length = len(base_recording) + len(node_recording) # long enough to avoid wrap-around
     base_spectrum = np.fft.rfft(base_recording, fft_length)
@@ -21,5 +21,7 @@ def gcc_phat(base_recording: np.ndarray, node_recording: np.ndarray, max_delay: 
     votes = np.fft.irfft(clock_difference, fft_length)
     votes = np.fft.fftshift(votes)
     zero_delay = fft_length // 2
-    allowed_votes = votes[zero_delay - max_delay : zero_delay + max_delay + 1]  # only physically possible delays
-    return int(np.argmax(allowed_votes)) - max_delay
+    smallest_allowed_delay = max(rough_delay - SEARCH_AROUND_ROUGH_DELAY, -max_delay)
+    biggest_allowed_delay = min(rough_delay + SEARCH_AROUND_ROUGH_DELAY, max_delay)
+    allowed_votes = votes[zero_delay + smallest_allowed_delay : zero_delay + biggest_allowed_delay + 1]
+    return int(np.argmax(allowed_votes)) + smallest_allowed_delay

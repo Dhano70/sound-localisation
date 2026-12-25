@@ -11,8 +11,8 @@ CHIRP_FADE_SAMPLES = SAMPLE_RATE * CHIRP_FADE_MS // 1000
 # Serial
 BAUD_RATE = 921600
 
-# Recordings: capture_wifi.py saves here, lozalize.py reads from here
-RECORDINGS_FOLDER = "recordings/room2/p1_gain3_2"
+# Recordings: capture_wifi.py saves here, localize.py reads from here
+RECORDINGS_FOLDER = "recordings/room2/p3_clap_phone_up"
 
 # Chirp detection: only search this close to the middle of the recording
 CHIRP_SEARCH_MARGIN_S = 0.3
@@ -22,6 +22,10 @@ SOUND_FREQUENCY_LOW = 100
 SOUND_FREQUENCY_HIGH = 8000
 
 SPEED_OF_SOUND = 343  # m/s, at 20 °C
+
+# Finding the direct sound
+SOUND_START_FACTOR = 3  # times louder than the noise
+SEARCH_AROUND_ROUGH_DELAY = 50  # samples
 
 # Localisation: search box (corners in metres) and grid step
 SEARCH_AREA_MIN = (0.0, 0.0, 0.0)
@@ -34,7 +38,7 @@ SPEAKER_POSITION = (2.78, 0.34, 0.82)
 BASE_NODE = "base"
 NODES = {
     "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "172.20.10.5", "position": (2.80, 0.24, 0.82)},
-    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.7", "position": (2.68, 1.80, 0.66)},
+    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.7", "position": (2.61, 1.80, 0.66)},
     "node2": {"port": "/dev/cu.usbmodem5B3E0924431", "ip": "172.20.10.6", "position": (0.4, 0.7, 1.2)},
     "node3": {"port": "/dev/cu.usbmodem5CE60442861", "ip": "172.20.10.2", "position": (0.58, 2.28, 1.68)}
 }
