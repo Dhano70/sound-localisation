@@ -5,7 +5,7 @@ from scipy.signal import butter, sosfiltfilt
 from config import (
     NODES, BASE_NODE, SPEAKER_POSITION, RECORDINGS_FOLDER,
     SAMPLE_RATE, SPEED_OF_SOUND, SOUND_FREQUENCY_LOW, SOUND_FREQUENCY_HIGH,
-    SOUND_START_FACTOR
+    SOUND_START_FACTOR, PRECISE_START_THRESHOLD
 )
 from chirp import find_chirp_start
 from gcc import gcc_phat
@@ -17,17 +17,32 @@ def remove_slow_drift(recording: np.ndarray) -> np.ndarray:
     return sosfiltfilt(high_pass, recording)
 
 
-def loudness_envelope(recording: np.ndarray) -> np.ndarray:
-    """Return how loud the recording is in the sound band, smoothed over 1 ms."""
+def recording_loudness(recording: np.ndarray) -> np.ndarray:
+    """Return how loud the recording is in the sound band, sample by sample."""
     band_pass = butter(4, [SOUND_FREQUENCY_LOW, SOUND_FREQUENCY_HIGH], btype="bandpass", fs=SAMPLE_RATE, output="sos")
-    loudness = np.abs(sosfiltfilt(band_pass, recording))
+    return np.abs(sosfiltfilt(band_pass, recording))
+
+
+def smoothed_recording_loudness(recording: np.ndarray) -> np.ndarray:
+    """Return how loud the recording is in the sound band, smoothed over 1 ms."""
+    loudness = recording_loudness(recording)
     smoothing_width = SAMPLE_RATE // 1000
     return np.convolve(loudness, np.ones(smoothing_width) / smoothing_width, mode="same")
 
 
+def find_precise_start(recording: np.ndarray, rough_start: int) -> int:
+    """Return the first sample near the rough start where the direct sound clearly begins."""
+    loudness = recording_loudness(recording)
+    search_width = int(0.002 * SAMPLE_RATE)
+    search_start = rough_start - search_width
+    loudness_in_search_area = loudness[search_start : rough_start + search_width]
+    loud_samples = np.flatnonzero(loudness_in_search_area > PRECISE_START_THRESHOLD * np.max(loudness_in_search_area))
+    return search_start + int(loud_samples[0])
+
+
 def find_sound_starts(aligned_recordings: dict) -> dict:
     """Return per node the first sample where the loudest sound rises above the noise."""
-    envelopes = {name: loudness_envelope(recording) for name, recording in aligned_recordings.items()}
+    envelopes = {name: smoothed_recording_loudness(recording) for name, recording in aligned_recordings.items()}
     combined_loudness = sum(envelopes.values())
 
     skip_edge = int(0.1 * SAMPLE_RATE)  # a sound cut off by the start or end of the recording can't be used
@@ -85,13 +100,17 @@ def measure_delays(timestamp: str) -> dict:
     for name in NODES:  #remove print later
         print(f"{name}: sound starts {sound_starts[name] - sound_starts[BASE_NODE]} samples after {BASE_NODE}")
 
+    precise_starts = {}
+    for name in NODES:
+        precise_starts[name] = find_precise_start(aligned_recordings[name], sound_starts[name])
+
     sound_delays = {}
     for name in NODES:
         if name == BASE_NODE:
             continue
         base_to_node = math.dist(NODES[BASE_NODE]["position"], NODES[name]["position"])
         max_delay = math.ceil(base_to_node / SPEED_OF_SOUND * SAMPLE_RATE) + 5  # +5 for measuring errors
-        rough_delay = sound_starts[name] - sound_starts[BASE_NODE]
+        rough_delay = precise_starts[name] - precise_starts[BASE_NODE]
         delay_samples = gcc_phat(aligned_recordings[BASE_NODE], aligned_recordings[name], max_delay, rough_delay)
         sound_delays[name] = delay_samples
 
