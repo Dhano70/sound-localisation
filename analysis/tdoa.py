@@ -41,17 +41,22 @@ def find_precise_start(recording: np.ndarray, rough_start: int) -> int:
 
 
 def find_sound_starts(aligned_recordings: dict) -> dict:
-    """Return per node the first sample where the loudest sound rises above the noise."""
+    """Return per node the first sample where the sound that starts most suddenly rises above the noise."""
     envelopes = {name: smoothed_recording_loudness(recording) for name, recording in aligned_recordings.items()}
     combined_loudness = sum(envelopes.values())
 
-    skip_edge = int(0.1 * SAMPLE_RATE)  # a sound cut off by the start or end of the recording can't be used
-    combined_loudness[:skip_edge] = 0
-    combined_loudness[-skip_edge:] = 0
-    loudest = int(np.argmax(combined_loudness))
+    rise_width = int(0.01 * SAMPLE_RATE)
+    loudness_rise = np.zeros_like(combined_loudness)
+    for sample in range(rise_width, len(combined_loudness)):
+        loudness_rise[sample] = combined_loudness[sample] - combined_loudness[sample - rise_width]
 
-    search_start = loudest - int(0.05 * SAMPLE_RATE)
-    search_end = loudest + int(0.01 * SAMPLE_RATE)
+    skip_edge = int(0.1 * SAMPLE_RATE)  # a sound cut off by the start or end of the recording can't be used
+    loudness_rise[:skip_edge] = 0
+    loudness_rise[-skip_edge:] = 0
+    fastest_rise = int(np.argmax(loudness_rise))
+
+    search_start = fastest_rise - int(0.05 * SAMPLE_RATE)
+    search_end = fastest_rise + int(0.01 * SAMPLE_RATE)
     starts = {}
     for name, envelope in envelopes.items():
         noise_level = np.median(envelope)
