@@ -40,6 +40,6 @@ BASE_NODE = "base"
 NODES = {
     "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "172.20.10.5", "position": (2.80, 0.24, 0.82)},
     "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.7", "position": (3.82, 3.02, 0.77)},
-    "node2": {"port": "/dev/cu.usbmodem5B3E0924431", "ip": "172.20.10.6", "position": (0.38, 0.7, 1.2)},
+    "node2": {"port": "/dev/cu.usbmodem5B3E0924431", "ip": "172.20.10.6", "position": (0.39, 0.68, 1.2)},
     "node3": {"port": "/dev/cu.usbmodem5CE60442861", "ip": "172.20.10.2", "position": (1.32, 3.20, 2.37)}
 }
