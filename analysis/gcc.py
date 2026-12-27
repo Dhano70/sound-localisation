@@ -21,6 +21,7 @@ def gcc_phat(base_recording: np.ndarray, node_recording: np.ndarray, max_delay: 
     votes = np.fft.irfft(clock_difference, fft_length)
     votes = np.fft.fftshift(votes)
     zero_delay = fft_length // 2
+    rough_delay = max(-max_delay, min(rough_delay, max_delay))
     smallest_allowed_delay = max(rough_delay - SEARCH_AROUND_ROUGH_DELAY, -max_delay)
     biggest_allowed_delay = min(rough_delay + SEARCH_AROUND_ROUGH_DELAY, max_delay)
     allowed_votes = votes[zero_delay + smallest_allowed_delay : zero_delay + biggest_allowed_delay + 1]
