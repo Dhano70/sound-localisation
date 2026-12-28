@@ -23,6 +23,16 @@ def fetch_recording(name: str) -> np.ndarray:
     return np.frombuffer(response.content, dtype="<i4") >> 8 # Remove the 8 empty bits
 
 
+def wake_up(name: str) -> None:
+    """Send a small request so the node is awake and reachable before recording starts."""
+    url = f"http://{NODES[name]['ip']}/"
+    requests.get(url, timeout=5)
+
+
+# Wake all nodes up so the record message arrives quickly
+with ThreadPoolExecutor() as pool:
+    list(pool.map(wake_up, NODES))
+
 # Start recording on all nodes at the same time
 for seconds_left in range(3, 0, -1):
     print(f"Recording in {seconds_left}...")

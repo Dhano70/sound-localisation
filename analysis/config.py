@@ -1,7 +1,7 @@
 # Must match firmware
 SAMPLE_RATE = 48000
-CHIRP_FREQUENCY_START = 16000
-CHIRP_FREQUENCY_END = 20000
+CHIRP_FREQUENCY_START = 10000
+CHIRP_FREQUENCY_END = 14000
 CHIRP_DURATION_MS = 200
 CHIRP_DURATION_S = CHIRP_DURATION_MS / 1000
 CHIRP_SAMPLES = SAMPLE_RATE * CHIRP_DURATION_MS // 1000
@@ -12,10 +12,10 @@ CHIRP_FADE_SAMPLES = SAMPLE_RATE * CHIRP_FADE_MS // 1000
 BAUD_RATE = 921600
 
 # Recordings: capture_wifi.py saves here, localize.py reads from here
-RECORDINGS_FOLDER = "recordings/room3/P1_clapPhone"
+RECORDINGS_FOLDER = "recordings/room3/6nodes/P2_clapPhone"
 
 # Chirp detection: only search this close to the middle of the recording
-CHIRP_SEARCH_MARGIN_S = 0.3
+CHIRP_SEARCH_MARGIN_S = 0.8
 
 # GCC-PHAT only uses these frequencies
 SOUND_FREQUENCY_LOW = 100
@@ -25,7 +25,7 @@ SPEED_OF_SOUND = 343  # m/s, at 20 °C
 
 # Finding the direct sound
 SOUND_START_FACTOR = 3  # times louder than the noise
-SEARCH_AROUND_ROUGH_DELAY = 10  # samples
+SEARCH_AROUND_ROUGH_DELAY = 30  # samples
 PRECISE_START_THRESHOLD = 0.3  # part of the loudest value near the rough start
 
 # Localisation: search box (corners in metres) and grid step
@@ -38,8 +38,10 @@ FINE_GRID_STEP = 0.005
 SPEAKER_POSITION = (2.80, 0.34, 0.82)
 BASE_NODE = "base"
 NODES = {
-    "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "172.20.10.5", "position": (2.80, 0.24, 0.82)},
-    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "172.20.10.7", "position": (3.82, 3.02, 0.77)},
-    "node2": {"port": "/dev/cu.usbmodem5B3E0924431", "ip": "172.20.10.6", "position": (0.39, 0.68, 1.2)},
-    "node3": {"port": "/dev/cu.usbmodem5CE60442861", "ip": "172.20.10.2", "position": (1.32, 3.20, 2.37)}
+    "base":  {"port": "/dev/cu.usbmodem5CE51435351", "ip": "192.168.2.27", "position": (2.80, 0.24, 0.82)},
+    "node1": {"port": "/dev/cu.usbmodem5CE51450281", "ip": "192.168.2.29", "position": (3.82, 3.02, 0.77)},
+    "node2": {"port": "/dev/cu.usbmodem5B3E0924431", "ip": "192.168.2.37", "position": (0.39, 0.68, 1.2)},
+    "node3": {"port": "/dev/cu.usbmodem5CE60442861", "ip": "192.168.2.38", "position": (1.32, 3.20, 2.37)},
+    "node4": {"port": "/dev/cu.usbmodem5CF91759881", "ip": "192.168.2.39", "position": (2.13, 1.50, 1.97)},
+    "node5": {"port": "/dev/cu.usbmodem5CE51449471", "ip": "192.168.2.41", "position": (3.57, 1.79, 0.25)}
 }
