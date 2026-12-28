@@ -22,8 +22,8 @@
 #define SAMPLES_BEFORE_BEEP (NUM_SAMPLES / 2)
 
 // Chirp constants
-#define CHIRP_FREQUENCY_START 16000
-#define CHIRP_FREQUENCY_END 20000
+#define CHIRP_FREQUENCY_START 10000
+#define CHIRP_FREQUENCY_END 14000
 #define CHIRP_DURATION_MS 200
 #define CHIRP_AMPLITUDE 16000
 #define CHIRP_FRAMES (SAMPLE_RATE * CHIRP_DURATION_MS / 1000)
@@ -176,7 +176,7 @@ void handle_serial_command() {
 
 // --- Wifi ---
 void connect_to_wifi() {
-  WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
+  WiFi.begin(WIFI_NAME, WIFI_PASSWORD, 0, ROOM_ACCESS_POINT);
   WiFi.setSleep(false);
   WiFi.setAutoReconnect(true);
   Serial.print("Connecting to WiFi");
@@ -187,6 +187,7 @@ void connect_to_wifi() {
   Serial.println();
   Serial.print("IP address: ");
   Serial.println(WiFi.localIP());
+  Serial.printf("Connected to access point %s, signal %d dBm\n", WiFi.BSSIDstr().c_str(), WiFi.RSSI());
 }
 
 void handle_record() {
