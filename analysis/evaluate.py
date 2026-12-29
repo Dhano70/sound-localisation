@@ -1,8 +1,12 @@
 import os
 import csv
+import sys
 import glob
+import math
 
 from config import BASE_NODE, GROUND_TRUTH_FILE
+from tdoa import measure_delays
+from localize import find_position
 
 
 def read_ground_truth() -> dict:
@@ -21,5 +25,23 @@ def recording_timestamps(folder: str) -> list:
         file_name = os.path.basename(path)
         timestamps.append(file_name.replace(f"_{BASE_NODE}.npy", ""))
     return timestamps
+
+
+folder = sys.argv[1]
+folder_name = os.path.basename(folder)
+spot = folder_name.split("_")[0]
+real_position = read_ground_truth()[spot]
+
+print(folder_name)
+for timestamp in recording_timestamps(folder):
+    delays = measure_delays(timestamp, folder)
+    point, left_out_node = find_position(delays)
+
+    error_cm = math.dist(point, real_position) * 100
+
+    line = f"  {timestamp}   {error_cm:.1f} cm"
+    if left_out_node is not None:
+        line += f"   (left out {left_out_node})"
+    print(line)
 
 
