@@ -14,6 +14,9 @@ BAUD_RATE = 921600
 # Recordings: capture_wifi.py saves here, localize.py reads from here
 RECORDINGS_FOLDER = "recordings/room3/6nodes/P2_clapPhone"
 
+# Real positions of the test spots, used by evaluate.py
+GROUND_TRUTH_FILE = "recordings/room3/ground_truth.csv"
+
 # Chirp detection: only search this close to the middle of the recording
 CHIRP_SEARCH_MARGIN_S = 0.8
 

@@ -102,12 +102,20 @@ def locate_without_worst_node(measured_delays: dict) -> tuple:
     return best_point, left_out_node
 
 
+def find_position(delays: dict) -> tuple:
+    """Return the sound's position, and which node was left out (None if no node was left out)."""
+    point = locate(delays)
+    if len(delays) >= 5 and largest_mismatch(point, delays) > MAX_DELAY_MISMATCH:
+        point, left_out_node = locate_without_worst_node(delays)
+        return point, left_out_node
+    return point, None
+
+
 if __name__ == "__main__":
     timestamp = sys.argv[1]
     delays = measure_delays(timestamp)
-    point = locate(delays)
-    if largest_mismatch(point, delays) > MAX_DELAY_MISMATCH:
-        point, left_out_node = locate_without_worst_node(delays)
+    point, left_out_node = find_position(delays)
+    if left_out_node is not None:
         print(f"Left out {left_out_node}: its delay did not fit the others")
     x, y, z = point
     print(f"Sound at x = {x:.3f} m, y = {y:.3f} m, z = {z:.3f} m")

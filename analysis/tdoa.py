@@ -69,11 +69,11 @@ def find_sound_starts(aligned_recordings: dict) -> dict:
     return starts
 
 
-def measure_delays(timestamp: str) -> dict:
+def measure_delays(timestamp: str, folder: str = RECORDINGS_FOLDER) -> dict:
     """Return how many samples later each node heard the sound than the base, for one recording."""
     recordings = {}
     for name in NODES:
-        recording = np.load(f"{RECORDINGS_FOLDER}/{timestamp}_{name}.npy")
+        recording = np.load(f"{folder}/{timestamp}_{name}.npy")
         recordings[name] = remove_slow_drift(recording)
 
     chirp_starts = {}
