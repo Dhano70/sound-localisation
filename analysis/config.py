@@ -25,8 +25,9 @@ SPEED_OF_SOUND = 343  # m/s, at 20 °C
 
 # Finding the direct sound
 SOUND_START_FACTOR = 3  # times louder than the noise
-SEARCH_AROUND_ROUGH_DELAY = 30  # samples
+SEARCH_AROUND_ROUGH_DELAY = 1000  # samples
 PRECISE_START_THRESHOLD = 0.3  # part of the loudest value near the rough start
+MAX_DELAY_MISMATCH = 15  # samples, more than this and the node is left out
 
 # Localisation: search box (corners in metres) and grid step
 SEARCH_AREA_MIN = (0.0, 0.0, 0.0)

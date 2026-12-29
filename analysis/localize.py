@@ -5,7 +5,7 @@ import numpy as np
 from tdoa import measure_delays
 from config import (
     NODES, BASE_NODE, SPEED_OF_SOUND, SAMPLE_RATE,
-    SEARCH_AREA_MIN, SEARCH_AREA_MAX, COARSE_GRID_STEP, FINE_GRID_STEP
+    SEARCH_AREA_MIN, SEARCH_AREA_MAX, COARSE_GRID_STEP, FINE_GRID_STEP, MAX_DELAY_MISMATCH
 )
 
 
@@ -30,6 +30,18 @@ def delay_error(point: tuple, measured_delays: dict) -> float:
     for name, measured in measured_delays.items():
         total_error += (measured - predicted[name]) ** 2
     return total_error
+
+
+def largest_mismatch(point: tuple, measured_delays: dict) -> float:
+    """Return how many samples the worst-fitting node is off."""
+    predicted = predicted_delays(point)
+
+    biggest_difference = 0
+    for name, measured in measured_delays.items():
+        difference = abs(measured - predicted[name])
+        if difference > biggest_difference:
+            biggest_difference = difference
+    return biggest_difference
 
 
 def grid_axes(low_corner: tuple, high_corner: tuple, step: float) -> tuple:
@@ -58,20 +70,44 @@ def locate(measured_delays: dict) -> tuple:
     """Return the sound's position: coarse grid first, then a fine grid around the best point."""
     x_values, y_values, z_values = grid_axes(SEARCH_AREA_MIN, SEARCH_AREA_MAX, COARSE_GRID_STEP)
     coarse_point = best_grid_point(x_values, y_values, z_values, measured_delays)
-    
+
     fine_low = []
     fine_high = []
     for axis in range(3):
         fine_low.append(max(coarse_point[axis] - COARSE_GRID_STEP, SEARCH_AREA_MIN[axis]))
         fine_high.append(min(coarse_point[axis] + COARSE_GRID_STEP, SEARCH_AREA_MAX[axis]))
-    
+
     x_values, y_values, z_values = grid_axes(fine_low, fine_high, FINE_GRID_STEP)
     fine_point = best_grid_point(x_values, y_values, z_values, measured_delays)
     return fine_point
 
 
+def locate_without_worst_node(measured_delays: dict) -> tuple:
+    """Return the best position when one node is left out, and which node that was."""
+    best_point = None
+    best_error = float("inf")
+    left_out_node = None
+    for name in measured_delays:
+        remaining_delays = {}
+        for other_name, delay in measured_delays.items():
+            if other_name != name:
+                remaining_delays[other_name] = delay
+
+        point = locate(remaining_delays)
+        error = delay_error(point, remaining_delays)
+        if error < best_error:
+            best_point = point
+            best_error = error
+            left_out_node = name
+    return best_point, left_out_node
+
+
 if __name__ == "__main__":
     timestamp = sys.argv[1]
     delays = measure_delays(timestamp)
-    x, y, z = locate(delays)
+    point = locate(delays)
+    if largest_mismatch(point, delays) > MAX_DELAY_MISMATCH:
+        point, left_out_node = locate_without_worst_node(delays)
+        print(f"Left out {left_out_node}: its delay did not fit the others")
+    x, y, z = point
     print(f"Sound at x = {x:.3f} m, y = {y:.3f} m, z = {z:.3f} m")
