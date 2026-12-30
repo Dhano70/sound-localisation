@@ -5,7 +5,7 @@ from scipy.signal import butter, sosfiltfilt
 from config import (
     NODES, BASE_NODE, SPEAKER_POSITION, RECORDINGS_FOLDER,
     SAMPLE_RATE, SPEED_OF_SOUND, SOUND_FREQUENCY_LOW, SOUND_FREQUENCY_HIGH,
-    SOUND_START_FACTOR, PRECISE_START_THRESHOLD, CHIRP_DURATION_S
+    SOUND_START_FACTOR, PRECISE_START_THRESHOLD
 )
 from chirp import find_chirp_start
 from gcc import gcc_phat
@@ -101,14 +101,6 @@ def measure_delays(timestamp: str, folder: str = RECORDINGS_FOLDER) -> dict:
     for name, piece in aligned_recordings.items(): #remove print later
         print(f"{name}: aligned length {len(piece)}")
 
-    chirp_part_start = samples_before
-    chirp_part_end = samples_before + int((CHIRP_DURATION_S + 0.1) * SAMPLE_RATE)
-    recordings_without_chirp = {}
-    for name, recording in aligned_recordings.items():
-        recording_without_chirp = recording.copy()
-        recording_without_chirp[chirp_part_start:chirp_part_end] = 0
-        recordings_without_chirp[name] = recording_without_chirp
-
     sound_starts = find_sound_starts(aligned_recordings)
     for name in NODES:  #remove print later
         print(f"{name}: sound starts {sound_starts[name] - sound_starts[BASE_NODE]} samples after {BASE_NODE}")
@@ -124,7 +116,7 @@ def measure_delays(timestamp: str, folder: str = RECORDINGS_FOLDER) -> dict:
         base_to_node = math.dist(NODES[BASE_NODE]["position"], NODES[name]["position"])
         max_delay = math.ceil(base_to_node / SPEED_OF_SOUND * SAMPLE_RATE) + 5  # +5 for measuring errors
         rough_delay = precise_starts[name] - precise_starts[BASE_NODE]
-        delay_samples = gcc_phat(recordings_without_chirp[BASE_NODE], recordings_without_chirp[name], max_delay, rough_delay)
+        delay_samples = gcc_phat(aligned_recordings[BASE_NODE], aligned_recordings[name], max_delay, rough_delay)
         sound_delays[name] = delay_samples
 
         delay_ms = delay_samples / SAMPLE_RATE * 1000
